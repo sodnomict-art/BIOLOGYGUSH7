@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Биологийн интерактив сорил - 7-р анги</title>
+    <!-- Tailwind CSS-ийг CDN-ээс дуудаж байна -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="w-full max-w-3xl bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col min-h-[500px]">
+        <!-- Эхлэх дэлгэц -->
+        <div id="start-screen" class="p-8 text-center flex flex-col justify-center items-center h-full flex-grow">
+            <h1 class="text-3xl md:text-4xl font-bold text-blue-600 mb-4">Биологи 7-р анги</h1>
+            <p class="text-xl text-gray-600 mb-8">Гүйцэтгэлийн үнэлгээний жишиг даалгавар (20 асуулт)</p>
+            <p class="text-gray-500 mb-8 max-w-lg">Асуулт бүрд хариулах үед зөв эсвэл буруу хариулсан шалтгаан болон тайлбар гарч ирэх болно. Амжилт хүсье!</p>
+            <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg transform transition hover:scale-105">
+                Сорилыг эхлүүлэх
+            </button>
+        </div>
+
+        <!-- Асуултын дэлгэц -->
+        <div id="quiz-screen" class="hidden flex-col h-full">
+            <!-- Толгойн хэсэг -->
+            <div class="bg-blue-600 text-white p-4 flex justify-between items-center">
+                <div class="font-semibold text-lg">Асуулт: <span id="current-q-num">1</span>/20</div>
+                <div class="font-semibold text-lg">Оноо: <span id="score-display">0</span></div>
+            </div>
+            
+            <!-- Явцын мөр -->
+            <div class="w-full bg-blue-200 h-2">
+                <div id="progress-bar" class="bg-green-400 h-2 transition-all duration-300" style="width: 5%;"></div>
+            </div>
+
+            <!-- Асуулт ба Сонголтууд -->
+            <div class="p-6 md:p-8 flex-grow">
+                <h2 id="question-text" class="text-xl md:text-2xl font-bold text-gray-800 mb-6 leading-relaxed">
+                    Асуулт энд гарна.
+                </h2>
+                <div id="options-container" class="space-y-3">
+                    <!-- Сонголтууд JS-ээр үүснэ -->
+                </div>
+
+                <!-- Тайлбар хэсэг -->
+                <div id="feedback-container" class="hidden mt-6 p-5 rounded-xl border-l-4">
+                    <h3 id="feedback-title" class="font-bold text-lg mb-2">Зөв!</h3>
+                    <p id="feedback-text" class="text-gray-700 text-md leading-relaxed">Тайлбар энд гарна.</p>
+                </div>
+            </div>
+
+            <!-- Дараагийн товч -->
+            <div class="p-4 bg-gray-50 border-t flex justify-end">
+                <button id="next-btn" onclick="nextQuestion()" disabled class="bg-gray-300 text-gray-500 font-bold py-2 px-6 rounded-lg cursor-not-allowed transition">
+                    Дараагийн асуулт &#8594;
+                </button>
+            </div>
+        </div>
+
+        <!-- Үр дүнгийн дэлгэц -->
+        <div id="result-screen" class="hidden p-8 text-center flex flex-col justify-center items-center h-full flex-grow">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Сорил дууслаа!</h1>
+            <div class="w-32 h-32 bg-blue-100 rounded-full flex items-center justify-center mb-6 border-4 border-blue-500">
+                <span id="final-score" class="text-4xl font-bold text-blue-600">15</span>
+                <span class="text-2xl text-blue-600">/20</span>
+            </div>
+            <p id="result-message" class="text-xl text-gray-700 mb-8">Таны үнэлгээ энд гарна.</p>
+            <button onclick="restartQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg transform transition hover:scale-105">
+                Дахин оролдох
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Тасалгааны ургамлыг цонхны дэргэд тавихад гэрэл тусч буй зүг рүү тахийж ургасан байв. Энэ нь амьд биеийн ямар шинж чанарыг илтгэж байна вэ?",
+                options: ["Хооллох", "Өсөж хөгжих", "Цочролд хариу үйлдэл үзүүлэх", "Үржих"],
+                correct: 2,
+                explanation: "Ургамал нь гэрэл, хүндийн хүч, чийг зэрэг гадаад орчны цочролд хариу үйлдэл үзүүлж, тухайн зүг рүү эсвэл эсрэг зүг рүү чиглэн ургах хөдөлгөөн (тропизм) хийдэг."
+            },
+            {
+                question: "Амьд биеийн өсөлт ба хөгжлийн ялгааг зөв тодорхойлсон хариуг сонгоно уу.",
+                options: [
+                    "Өсөлт нь зөвхөн ургамалд, хөгжил нь зөвхөн амьтанд явагдана.",
+                    "Өсөлт нь хэмжээ, жин нэмэгдэх үйл явц бол хөгжил нь бүтэц, үйл ажиллагааны нарийн өөрчлөлт юм.",
+                    "Өсөлт нь богино хугацаанд, хөгжил нь зөвхөн хөгшрөх үед явагдана.",
+                    "Өсөлт ба хөгжил нь ямар ч ялгаагүй ижил ойлголт юм."
+                ],
+                correct: 1,
+                explanation: "Өсөлт нь эсийн тоо, хэмжээ нэмэгдэж биеийн жин, өндөр ихсэх тоон өөрчлөлт юм. Харин хөгжил нь эсүүд ялгаран хөгжиж, эрхтэн тогтолцоо боловсронгуй болох чанарын өөрчлөлт байдаг."
+            },
+            {
+                question: "Амьд бие организмыг ангилах хамгийн том нэгж аль нь вэ?",
+                options: ["Аймаг", "Хүрээ", "Баг", "Төрөл"],
+                correct: 0,
+                explanation: "Амьд биеийн ангиллын үндсэн нэгжүүд нь Аймаг -> Хүрээ -> Анги -> Баг -> Овог -> Төрөл -> Зүйл гэсэн дараалалтай байдаг. Иймд хамгийн том нь Аймаг (Kingdom) юм."
+            },
+            {
+                question: "Дараах амьтдаас сээр нуруугүйтэн амьтныг сонгоно уу.",
+                options: ["Мэлхий", "Царцаа", "Загас", "Гүрвэл"],
+                correct: 1,
+                explanation: "Царцаа нь үе хөлтний хүрээнд багтдаг шавж бөгөөд дотоод араг яс буюу сээр нуруугүй. Бусад нь хөвчтөний хүрээний сээр нуруутан амьтад юм."
+            },
+            {
+                question: "Биологчид шинээр нэгэн амьтан нээжээ. Уг амьтан нь биеэрээ үстэй, үр төлөө хөхөөрөө хооллодог байв. Энэ амьтан аль ангид хамаарах вэ?",
+                options: ["Мөлхөгчид", "Хоёр нутагтан", "Шувуу", "Сүүн тэжээлтэн"],
+                correct: 3,
+                explanation: "Бие нь үс ноосоор бүрхэгдсэн, үр төлөө өөрийн сүүгээрээ хооллож тэжээдэг онцлог шинж нь зөвхөн сүүн тэжээлтэн амьтдын ангид илэрнэ."
+            },
+            {
+                question: "Хүний хоол боловсруулах эрхтэн тогтолцоонд уургийн задрал аль эрхтнээс эхэлж явагддаг вэ?",
+                options: ["Амны хөндий", "Улаан хоолой", "Ходоод", "Бүдүүн гэдэс"],
+                correct: 2,
+                explanation: "Ходоодонд пепсин хэмээх фермент болон давсны хүчлийн тусламжтайгаар уургийн химийн задрал анх эхэлж явагддаг. Амны хөндийд нүүрс-ус задардаг."
+            },
+            {
+                question: "Сурагч талх зажлах үед хэсэг хугацааны дараа чихэрлэг амт мэдрэгджээ. Энэ нь амны хөндийд ямар шим бодис задарч байгааг илтгэх вэ?",
+                options: ["Уураг", "Нүүрс-ус", "Өөх тос", "Эрдэс бодис"],
+                correct: 1,
+                explanation: "Шүлсэнд агуулагдах амилаза фермент нь талханд байх цардуулыг (нийлмэл нүүрс-ус) энгийн чихэрлэг бодис болох глюкоз хүртэл задалдаг тул чихэрлэг амтагддаг."
+            },
+            {
+                question: "Цусны эргэлтийн тогтолцоонд хүчилтөрөгчөөр баялаг цусыг зүрхнээс биеийн бүх хэсэгт тараах үүрэгтэй судас аль нь вэ?",
+                options: ["Хураагуур судас (Вен)", "Тараагуур судас (Артери)", "Хялгасан судас (Капилляр)", "Тунгалагийн судас"],
+                correct: 1,
+                explanation: "Зүрхнээс гарч буй цусыг тараагуур буюу артерийн судас биеэр тараадаг бөгөөд тэдгээр нь хана зузаантай, уян хатан байдаг."
+            },
+            {
+                question: "Хүн амьсгал авах үед уушгинд орох агаар болон амьсгал гаргах үед гарах агаарын найрлагын ялгааг зөв тодорхойлсныг олно уу.",
+                options: [
+                    "Амьсгал гаргах үед хүчилтөрөгчийн хэмжээ ихсэнэ.",
+                    "Амьсгал гаргах үед нүүрсхүчлийн хийн хэмжээ ихсэнэ.",
+                    "Амьсгал авах үед нүүрсхүчлийн хийн хэмжээ их байна.",
+                    "Авах болон гаргах агаарын найрлага яг ижил байна."
+                ],
+                correct: 1,
+                explanation: "Эсийн амьсгалын үр дүнд хүчилтөрөгч зарцуулагдаж нүүрсхүчлийн хий үүсдэг. Тиймээс гаргаж буй агаарт нүүрсхүчлийн хийн эзлэх хувь авч буй агаараас илүү их байдаг."
+            },
+            {
+                question: "Хүний биед хоол тэжээлээр орсон шим бодис болон хүчилтөрөгчийг эсүүдэд зөөвөрлөн хүргэх үүргийг ямар шингэн гүйцэтгэдэг вэ?",
+                options: ["Шүлс", "Цус", "Цөс", "Ходоодны шүүс"],
+                correct: 1,
+                explanation: "Цус нь биеийн бүх эд, эсэд очиж тэдэнд шаардлагатай хүчилтөрөгч, шим бодисыг хүргэж, хэрэггүй болсон бодисыг авч гадагшлуулах эрхтэнд хүргэх зөөвөрлөгчийн үүрэгтэй."
+            },
+            {
+                question: "Ургамал гэрлийн эрчим хүчийг ашиглан шим бодис (нүүрс-ус) үүсгэх үйл явцыг юу гэж нэрлэдэг вэ?",
+                options: ["Амьсгалах", "Ууршилт", "Фотосинтез", "Хооллолт"],
+                correct: 2,
+                explanation: "Грекийн 'photo' - гэрэл, 'synthesis' - нийлэгжих гэсэн үгнээс гаралтай. Ургамал гэрлийн энергиэр шим бодис бүтээх үйл явцыг фотосинтез гэнэ."
+            },
+            {
+                question: "Ургамлын фотосинтезийн үйл явцад шаардлагатай түүхий эдүүдийг зөв заасан мөрийг сонгоно уу.",
+                options: [
+                    "Хүчилтөрөгч, ус, гэрэл",
+                    "Нүүрсхүчлийн хий, ус, гэрэл",
+                    "Хүчилтөрөгч, нүүрс-ус, гэрэл",
+                    "Нүүрсхүчлийн хий, хүчилтөрөгч, ус"
+                ],
+                correct: 1,
+                explanation: "Ургамал нь агаараас нүүрсхүчлийн хийг навчаараа, хөрснөөс усыг үндсээрээ авч нарны гэрлийн тусламжтайгаар глюкоз үүсгэдэг."
+            },
+            {
+                question: "Ургамлын үндсээр сорогдсон ус болон эрдэс бодис нь ургамлын иш, навчаар дамжин дээшээ ямар бүтцээр зөөвөрлөгддөг вэ?",
+                options: ["Долон (Флоэм)", "Модлог (Ксилем)", "Амсар", "Навчны баганан эд"],
+                correct: 1,
+                explanation: "Модлог буюу ксилемийн гуурсаар ус ба эрдэс бодис доороос дээш чиглэлтэйгээр зөөгддөг. Харин долон буюу флоэмээр навчинд үүссэн шим бодис дээш доош зөөгдөнө."
+            },
+            {
+                question: "Ургамлын эсийг амьтны эсээс ялгах гол онцлог бүтэц аль нь вэ?",
+                options: [
+                    "Бөөм ба эсийн мембран",
+                    "Хлоропласт ба эсийн хана",
+                    "Митохондри ба цитоплазм",
+                    "Бөөмхөн ба вакуоль"
+                ],
+                correct: 1,
+                explanation: "Ургамлын эс нь амьтны эсэд байдаггүй эсийн хана (хэлбэр дүрсээ хадгалах), хлоропласт (фотосинтез явуулах), том төвийн вакуольтой байдаг."
+            },
+            {
+                question: "Эсэд шаардлагатай эрчим хүчийг үүсгэж, 'эсийн цахилгаан станц'-ын үүрэг гүйцэтгэдэг эрхтэнцэр аль нь вэ?",
+                options: ["Митохондри", "Рибосом", "Эсийн мембран", "Гольжийн аппарат"],
+                correct: 0,
+                explanation: "Митохондри дотор шим бодис хүчилтөрөгчийн оролцоотой задарч, эсэд шаардлагатай эрчим хүч (АТФ) үүсдэг тул цахилгаан станцтай зүйрлэдэг."
+            },
+            {
+                question: "Хүний үр тогтох үйл явц эмэгтэй хүний нөхөн үржихүйн тогтолцооны аль хэсэгт явагддаг вэ?",
+                options: ["Өндгөвч", "Умай (Сав)", "Үр дамжуулах хоолой (Умайн гуурс)", "Үтрээ"],
+                correct: 2,
+                explanation: "Өндгөвчнөөс гарсан өндгөн эс үр дамжуулах хоолойд (умайн гуурс буюу фаллопийн гуурс) эр бэлгийн эстэй нийлж үр тогтолт явагддаг."
+            },
+            {
+                question: "Өсвөр насанд хөвгүүдийн дуу бүдүүрэх, охидын ташаа өргөсөх зэрэг өөрчлөлтүүд гардаг. Энэ нь бие махбодод ямар бодисын нөлөөгөөр явагддаг вэ?",
+                options: ["Фермент", "Витамин", "Даавар (Гормон)", "Эсрэг бие"],
+                correct: 2,
+                explanation: "Бэлгийн булчирхайгаас ялгарах дааврууд (хөвгүүдэд тестостерон, охидод эстроген) нь бие бялдрын хоёрдогч бэлгийн шинж тэмдгүүдийг бий болгодог."
+            },
+            {
+                question: "Эхийн хэвлийд бүрэлдэж буй ураг хүчилтөрөгч болон тэжээлийн бодисоо юугаар дамжуулан эхээс авдаг вэ?",
+                options: ["Ус хальс (Амнион шингэн)", "Ихэс", "Өндгөвч", "Умайн булчин"],
+                correct: 1,
+                explanation: "Ихэс (плацента) нь хүйн судсаар дамжуулан эхийн цуснаас хүчилтөрөгч, шим тэжээлийг урагт дамжуулж, ургаас ялгарсан хаягдал бодисыг буцааж эх рүү өгөх үүрэгтэй эрхтэн юм."
+            },
+            {
+                question: "Цэцэгт ургамлын үржлийн эрхтэн болох цэцгийн ЭР бэлгийн эсийг боловсруулдаг хэсгийг юу гэж нэрлэдэг вэ?",
+                options: ["Дохиурын тоосны уут", "Үрэвч", "Үр боловсрох орон", "Дэлбэ"],
+                correct: 0,
+                explanation: "Цэцгийн дохиур нь эр бэлгийн эрхтэн бөгөөд түүний тоосны уутанд ургамлын эр бэлгийн эс буюу тоос боловсордог."
+            },
+            {
+                question: "Ургамлын тоос хүртэлт гэж ямар үйл явцыг хэлэх вэ?",
+                options: [
+                    "Үр хөрсөнд унаж соёолох",
+                    "Дохиурын тоос үр боловсрох орны амсар дээр буух",
+                    "Эр эм бэлгийн эс нийлэх",
+                    "Үрэвч томорч үр жимс болон хувирах"
+                ],
+                correct: 1,
+                explanation: "Дохиурын тоосны уутанд боловсорсон тоос салхи, ус, шавжаар дамжин эм бэлгийн эрхтэн болох үр боловсрох орны амсар дээр очиж буух үйл явцыг тоос хүртэлт гэнэ."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        
+        const currentQNum = document.getElementById('current-q-num');
+        const scoreDisplay = document.getElementById('score-display');
+        const progressBar = document.getElementById('progress-bar');
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            quizScreen.classList.add('flex');
+            currentQuestionIndex = 0;
+            score = 0;
+            updateScore();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            const q = questions[currentQuestionIndex];
+            
+            // UI шинэчлэх
+            currentQNum.textContent = currentQuestionIndex + 1;
+            progressBar.style.width = `${((currentQuestionIndex) / questions.length) * 100}%`;
+            
+            questionText.textContent = `${currentQuestionIndex + 1}. ${q.question}`;
+            
+            // Сонголтуудыг зурах
+            optionsContainer.innerHTML = '';
+            const labels = ['A', 'B', 'C', 'D'];
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-blue-500 bg-white text-gray-700 font-medium flex items-center group';
+                btn.innerHTML = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-gray-100 text-gray-600 mr-4 font-bold group-hover:bg-blue-100 group-hover:text-blue-600 transition">${labels[index]}</span> ${opt}`;
+                btn.onclick = () => selectOption(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Товч болон тайлбарыг нуух
+            feedbackContainer.classList.add('hidden');
+            nextBtn.disabled = true;
+            nextBtn.classList.remove('bg-blue-600', 'text-white', 'hover:bg-blue-700', 'cursor-pointer');
+            nextBtn.classList.add('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+            
+            // Сүүлийн асуулт бол товчны нэрийг солих
+            if(currentQuestionIndex === questions.length - 1) {
+                nextBtn.innerHTML = 'Үр дүн харах &#8594;';
+            } else {
+                nextBtn.innerHTML = 'Дараагийн асуулт &#8594;';
+            }
+        }
+
+        function selectOption(selectedIndex, selectedBtn) {
+            if (answered) return; // Нэг л удаа хариулна
+            answered = true;
+
+            const q = questions[currentQuestionIndex];
+            const isCorrect = selectedIndex === q.correct;
+            
+            const allBtns = optionsContainer.children;
+            const labels = ['A', 'B', 'C', 'D'];
+
+            // Бүх товчийг идэвхгүй болгож өнгө оруулах
+            for (let i = 0; i < allBtns.length; i++) {
+                allBtns[i].disabled = true;
+                const span = allBtns[i].querySelector('span');
+                
+                if (i === q.correct) {
+                    // Зөв хариуг ногоон болгох
+                    allBtns[i].className = 'option-btn w-full text-left p-4 rounded-xl border-2 border-green-500 bg-green-50 text-green-800 font-medium flex items-center';
+                    span.className = 'inline-flex items-center justify-center w-8 h-8 rounded-md bg-green-500 text-white mr-4 font-bold';
+                } else if (i === selectedIndex && !isCorrect) {
+                    // Хэрэв буруу хариу сонгосон бол түүнийг улаан болгох
+                    allBtns[i].className = 'option-btn w-full text-left p-4 rounded-xl border-2 border-red-500 bg-red-50 text-red-800 font-medium flex items-center';
+                    span.className = 'inline-flex items-center justify-center w-8 h-8 rounded-md bg-red-500 text-white mr-4 font-bold';
+                } else {
+                    // Бусдыг нь саарал үлдээх
+                    allBtns[i].className = 'option-btn w-full text-left p-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-400 font-medium flex items-center opacity-60';
+                    span.className = 'inline-flex items-center justify-center w-8 h-8 rounded-md bg-gray-200 text-gray-500 mr-4 font-bold';
+                }
+            }
+
+            // Тайлбар харуулах
+            feedbackContainer.classList.remove('hidden');
+            if (isCorrect) {
+                score++;
+                updateScore();
+                feedbackContainer.className = 'mt-6 p-5 rounded-xl border-l-4 border-green-500 bg-green-50 text-green-900';
+                feedbackTitle.innerHTML = '&#10004; Зөв хариулт!';
+                feedbackTitle.className = 'font-bold text-lg mb-2 text-green-700';
+            } else {
+                feedbackContainer.className = 'mt-6 p-5 rounded-xl border-l-4 border-red-500 bg-red-50 text-red-900';
+                feedbackTitle.innerHTML = '&#10008; Буруу хариулт!';
+                feedbackTitle.className = 'font-bold text-lg mb-2 text-red-700';
+            }
+            feedbackText.textContent = q.explanation;
+
+            // Дараагийн товчийг идэвхжүүлэх
+            nextBtn.disabled = false;
+            nextBtn.classList.remove('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+            nextBtn.classList.add('bg-blue-600', 'text-white', 'hover:bg-blue-700', 'cursor-pointer');
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function updateScore() {
+            scoreDisplay.textContent = score;
+        }
+
+        function showResult() {
+            quizScreen.classList.remove('flex');
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            resultScreen.classList.add('flex');
+            
+            document.getElementById('final-score').textContent = score;
+            const percentage = (score / questions.length) * 100;
+            
+            let message = "";
+            if(percentage >= 90) message = "Онцгой сайн байна! Та биологийн хичээлийг маш сайн эзэмшжээ.";
+            else if(percentage >= 70) message = "Сайн байна! Бага зэрэг давтахад л хангалттай.";
+            else if(percentage >= 50) message = "Дунд зэрэг. Үндсэн ойлголтуудаа дахин нэг сэргээгээрэй.";
+            else message = "Хангалтгүй. Хичээлээ дахин анхааралтай уншиж давтах хэрэгтэй.";
+            
+            document.getElementById('result-message').textContent = message;
+            progressBar.style.width = '100%';
+        }
+
+        function restartQuiz() {
+            resultScreen.classList.remove('flex');
+            resultScreen.classList.add('hidden');
+            startQuiz();
+        }
+    </script>
+</body>
+</html>
